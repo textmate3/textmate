@@ -56,6 +56,12 @@ namespace ng
 	ranges_t from_string (buffer_api_t const& buffer, std::string const& str);
 	std::string to_s (buffer_api_t const& buffer, ranges_t const& ranges);
 
+	// The same selection strings with columns counted as they look, a tab running to the next
+	// tab stop and a wide character two, as the status bar shows them and Go to Line reads them.
+	// Read back, a column inside a tab is the tab and one past the end of the line is its end.
+	std::string to_visual_s (buffer_api_t const& buffer, ranges_t const& ranges);
+	ranges_t convert_visual (buffer_api_t const& buffer, text::selection_t const& selection);
+
 } /* ng */
 
 #endif /* end of include guard: SELECTION_H_EKADE2RF */
