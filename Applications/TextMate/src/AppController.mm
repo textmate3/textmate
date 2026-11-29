@@ -923,17 +923,20 @@ static void RuntimeDidActivate (NSString* language)
 	[find showWindow:self];
 }
 
+// Go to Line counts columns as the status bar shows them, tabs expanded and wide characters two,
+// so typing back what the status bar says lands there. A line and column from outside the
+// application, such as mate -l or a txmt link, still counts bytes, as it always has.
 - (IBAction)orderFrontGoToLinePanel:(id)sender;
 {
-	if(id textView = [NSApp targetForAction:@selector(selectionString)])
-		[goToLineTextField setStringValue:[textView selectionString]];
+	if(id textView = [NSApp targetForAction:@selector(visualSelectionString)])
+		[goToLineTextField setStringValue:[textView visualSelectionString]];
 	[goToLinePanel makeKeyAndOrderFront:self];
 }
 
 - (IBAction)performGoToLine:(id)sender
 {
 	[goToLinePanel orderOut:self];
-	[NSApp sendAction:@selector(selectAndCenter:) to:nil from:[goToLineTextField stringValue]];
+	[NSApp sendAction:@selector(selectAndCenterVisualSelectionString:) to:nil from:[goToLineTextField stringValue]];
 }
 
 - (IBAction)showPreferences:(id)sender
@@ -1038,7 +1041,7 @@ static void RuntimeDidActivate (NSString* language)
 	}
 	else if([item action] == @selector(orderFrontGoToLinePanel:))
 	{
-		enabled = [NSApp targetForAction:@selector(setSelectionString:)] != nil;
+		enabled = [NSApp targetForAction:@selector(setVisualSelectionString:)] != nil;
 	}
 	else if([item action] == @selector(performBundleItemWithUUIDStringFrom:))
 	{
