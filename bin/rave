@@ -682,13 +682,17 @@ end
 class CompileIcon < Compiler
   transforms '.icon' => '.car'
 
+  # The command finds its folder and the icon's name from $out and $in when it
+  # runs, as the other compilers do, since one rule serves every configuration.
+  # The icon goes to actool as an absolute path: actool hands the work to a
+  # service that resolves a relative path against some earlier caller's folder.
   def transform(file, config, builddir)
     name      = File.basename(file, '.icon')
     directory = File.join(builddir, "_#{self.class}", File.dirname(file))
     super.merge(
       out:          [ File.join(directory, 'Assets.car'), File.join(directory, "#{name}.icns") ],
       flags:        config['AC_FLAGS'],
-      command:      "xcrun actool --compile '#{directory}' --app-icon '#{name}' --output-partial-info-plist '#{directory}/#{name}-partial.plist' $flags $in > /dev/null",
+      command:      'set -- $out && xcrun actool --compile "$(dirname "$1")" --app-icon "$(basename $in .icon)" --output-partial-info-plist "$(dirname "$1")/partial.plist" $flags "$(realpath $in)" > /dev/null',
       description:  'Icon ‘${in}’…',
       dependencies: Dir.glob("#{file}/**/*") + (config.dig(:inference, 'AC_FLAGS') || []),
     )
