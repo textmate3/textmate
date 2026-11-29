@@ -100,7 +100,7 @@ static NSString* const kFoldingsColumnIdentifier  = @"foldings";
 
 		self.document = [OakDocument documentWithString:@"" fileType:@"text.plain" customName:@"placeholder"];
 
-		self.observedKeys = @[ @"selectionString", @"symbol", @"recordingMacro", @"themeUUID" ];
+		self.observedKeys = @[ @"selectionString", @"tabSize", @"symbol", @"recordingMacro", @"themeUUID" ];
 		for(NSString* keyPath in self.observedKeys)
 			[_textView addObserver:self forKeyPath:keyPath options:NSKeyValueObservingOptionInitial context:nullptr];
 
@@ -289,8 +289,13 @@ static NSString* const kFoldingsColumnIdentifier  = @"foldings";
 	{
 		NSString* str = [_textView valueForKey:@"selectionString"];
 		[gutterView setHighlightedRange:to_s(str ?: @"1")];
-		[_statusBar setSelectionString:str];
+		[_statusBar setSelectionString:_textView.visualSelectionString];
 		_symbolChooser.selectionString = str;
+	}
+	else if([aKeyPath isEqualToString:@"tabSize"])
+	{
+		// A tab's width is part of a visual column, so the status bar changes with it though the selection does not.
+		[_statusBar setSelectionString:_textView.visualSelectionString];
 	}
 	else if([aKeyPath isEqualToString:@"symbol"])
 	{
@@ -492,6 +497,13 @@ static NSString* const kFoldingsColumnIdentifier  = @"foldings";
 - (void)selectAndCenter:(NSString*)aSelectionString
 {
 	_textView.selectionString = aSelectionString;
+	[_textView centerSelectionInVisibleArea:self];
+}
+
+// Go to Line's, whose columns are visual columns, as the status bar shows them.
+- (void)selectAndCenterVisualSelectionString:(NSString*)aSelectionString
+{
+	_textView.visualSelectionString = aSelectionString;
 	[_textView centerSelectionInVisibleArea:self];
 }
 

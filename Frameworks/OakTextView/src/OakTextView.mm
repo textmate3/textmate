@@ -3447,6 +3447,23 @@ static char const* kOakMenuItemTitle = "OakMenuItemTitle";
 	return selectionString;
 }
 
+- (NSString*)visualSelectionString
+{
+	return documentView ? [NSString stringWithCxxString:ng::to_visual_s(*documentView, documentView->ranges())] : selectionString;
+}
+
+- (void)setVisualSelectionString:(NSString*)aSelectionString
+{
+	if(!documentView)
+		return;
+
+	AUTO_REFRESH;
+	ng::ranges_t ranges = ng::convert_visual(*documentView, to_s(aSelectionString));
+	documentView->set_ranges(ranges);
+	for(auto const& range : ranges)
+		documentView->remove_enclosing_folds(range.min().index, range.max().index);
+}
+
 - (void)updateSelection
 {
 	text::selection_t withoutCarry;
