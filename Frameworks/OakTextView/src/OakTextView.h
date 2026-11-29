@@ -48,6 +48,9 @@ enum OTVFontSmoothing : NSUInteger
 @property (nonatomic, readonly) BOOL                        hasMultiLineSelection;
 @property (nonatomic, readonly) BOOL                        hasSelection;
 @property (nonatomic) NSString*                             selectionString;
+// The selection with columns counted as they look, tabs expanded and wide characters two, for the status bar and Go to Line.
+// selectionString counts bytes, which is what opening a document at a line and column reads.
+@property (nonatomic) NSString*                             visualSelectionString;
 @property (nonatomic, readonly) NSString*                   symbol;
 
 @property (nonatomic, getter = isRecordingMacro) BOOL       recordingMacro;

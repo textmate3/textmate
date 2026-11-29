@@ -1566,4 +1566,29 @@ namespace ng
 		return res;
 	}
 
+	std::string to_visual_s (buffer_api_t const& buffer, ranges_t const& ranges)
+	{
+		text::selection_t res;
+		for(auto const& range : ranges)
+		{
+			text::pos_t from(buffer.convert(range.first.index).line, count_columns(buffer, range.first));
+			text::pos_t to(buffer.convert(range.last.index).line, count_columns(buffer, range.last));
+			res.push_back(text::range_t(from, to, range.columnar));
+		}
+		return res;
+	}
+
+	ranges_t convert_visual (buffer_api_t const& buffer, text::selection_t const& selection)
+	{
+		auto const index_at = [&](text::pos_t const& pos) {
+			size_t const line = std::clamp<size_t>(pos.line, 0, buffer.lines()-1);
+			return buffer.sanitize_index(at_column(buffer, line, pos.column).index);
+		};
+
+		ranges_t res;
+		for(auto const& range : selection)
+			res.push_back(range_t(index_at(range.from), index_at(range.to), range.columnar, false, true));
+		return sanitize(buffer, res);
+	}
+
 } /* ng */
